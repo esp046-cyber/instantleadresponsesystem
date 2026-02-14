@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Instant Lead Response System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --accent-cyan: #00f0ff;
+            --accent-magenta: #ff00aa;
+            --text-primary: #e0e0e0;
+            --text-secondary: #888;
+        }
+
+        body.light-theme {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --accent-cyan: #0099cc;
+            --accent-magenta: #cc0088;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+            color: var(--text-primary);
+            margin: 1%;
+            padding: 1%;
+            min-height: 98vh;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta), var(--accent-cyan));
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            position: relative;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            color: var(--bg-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 0.75em;
+            color: var(--bg-primary);
+            margin-top: 5px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(30, 30, 46, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            color: #00d4ff;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85em;
+            color: #00d4ff;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            color: #0a0a0a;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff00ff, #ff0080);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 0, 255, 0.4);
+        }
+
+        /* Timer Display */
+        .timer-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border: 2px solid #00d4ff;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .timer-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .timer-label {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Alert System */
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .alert-info {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .alert-warning {
+            background: rgba(255, 204, 0, 0.1);
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #0a0a0a);
+            border: 2px solid #00d4ff;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+        }
+
+        .modal-header {
+            font-size: 1.1em;
+            color: #00d4ff;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Lead List */
+        .lead-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .lead-name {
+            font-size: 0.95em;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .lead-info {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .lead-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            margin-top: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-new {
+            background: rgba(0, 240, 255, 0.2);
+            color: #00f0ff;
+            border: 1px solid #00f0ff;
+        }
+
+        .status-contacted {
+            background: rgba(255, 204, 0, 0.2);
+            color: #ffcc00;
+            border: 1px solid #ffcc00;
+        }
+
+        .status-qualified {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .status-scheduled {
+            background: rgba(138, 43, 226, 0.2);
+            color: #8a2be2;
+            border: 1px solid #8a2be2;
+        }
+
+        .status-lost {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            border: 1px solid #ff4444;
+        }
+
+        .status-delayed {
+            background: rgba(255, 140, 0, 0.2);
+            color: #ff8c00;
+            border: 1px solid #ff8c00;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #ff00ff);
+            transition: width 0.3s ease;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1em;
+            }
+            
+            .timer-value {
+                font-size: 2em;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff0080;
+            color: #fff;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.7em;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Circular Timer */
+        .circular-timer {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .circular-timer svg {
+            transform: rotate(-90deg);
+        }
+
+        .circular-timer-bg {
+            fill: none;
+            stroke: rgba(0, 0, 0, 0.3);
+            stroke-width: 8;
+        }
+
+        .circular-timer-progress {
+            fill: none;
+            stroke: var(--accent-cyan);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .circular-timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        /* Qualification Score */
+        .qualification-score {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(255, 0, 170, 0.1));
+            border: 2px solid var(--accent-cyan);
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .score-value {
+            font-size: 3em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.8);
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .score-recommendation {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        /* Calendar Options */
+        .calendar-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .calendar-btn {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.85em;
+        }
+
+        .calendar-btn:hover {
+            background: rgba(0, 240, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Template Cards */
+        .template-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--accent-cyan);
+        }
+
+        .template-title {
+            font-size: 0.9em;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .template-preview {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8em;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        /* Lead Actions */
+        .lead-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            background: rgba(0, 240, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Qualification Progress */
+        .qualification-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            margin: 0 2px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .progress-step.active {
+            background: rgba(0, 240, 255, 0.2);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .progress-step.completed {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        /* Time Options */
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .time-option {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+        }
+
+        .time-option:hover, .time-option.selected {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Copy feedback */
+        .copy-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 255, 136, 0.9);
+            color: #0a0a0a;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 2000;
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            10%, 90% { opacity: 1; }
+        }
+
+        /* Priority Flags */
+        .priority-flag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+
+        .priority-hot {
+            background: rgba(255, 68, 68, 0.3);
+            color: #ff4444;
+            border: 1px solid #ff4444;
+        }
+
+        .priority-warm {
+            background: rgba(255, 204, 0, 0.3);
+            color: #ffcc00;
+            border: 1px solid #ffcc00;
+        }
+
+        .priority-cold {
+            background: rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+
+        /* Search & Filter */
+        .search-filter {
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .filter-chip {
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 16px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .filter-chip.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* Lead Actions Row */
+        .lead-actions-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            padding: 6px 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 6px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 240, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            border-color: rgba(255, 68, 68, 0.5);
+            color: #ff4444;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 68, 68, 0.2);
+        }
+
+        /* Export Button */
+        .btn-export {
+            background: linear-gradient(135deg, #ff00aa, #8a2be2);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 0, 170, 0.4);
+        }
+
+        /* Stats Mini Cards */
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-mini {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat-mini-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-mini-label {
+            font-size: 0.7em;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Lead Card with Swipe */
+        .lead-item {
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+            touch-action: pan-y;
+        }
+
+        .lead-item.swiping {
+            transition: none;
+        }
+
+        .lead-item.archived {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        /* Notes Textarea */
+        .notes-area {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85em;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            position: relative;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .toggle-slider {
+            background: rgba(0, 240, 255, 0.3);
+            border-color: var(--accent-cyan);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+            background: var(--accent-cyan);
+        }
+
+        /* Settings Row */
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+        }
+
+        .settings-label {
+            font-size: 0.85em;
+            color: var(--text-primary);
+        }
+
+        /* PWA Install Banner */
+        .pwa-banner {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            display: none;
+        }
+
+        .pwa-banner.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="theme-toggle" onclick="toggleTheme()">🌓</div>
+            <h1>⚡ Instant Lead Response System</h1>
+            <p>Speed to Lead - Respond in Under 60 Seconds</p>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📊</span>
+                Dashboard
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalLeads">0</div>
+                    <div class="stat-label">Total Leads</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="avgResponseTime">0s</div>
+                    <div class="stat-label">Avg Response</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="qualifiedLeads">0</div>
+                    <div class="stat-label">Qualified</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="scheduledCalls">0</div>
+                    <div class="stat-label">Scheduled</div>
+                </div>
+            </div>
+            <div class="stats-mini">
+                <div class="stat-mini">
+                    <div class="stat-mini-value" id="todayLeads">0</div>
+                    <div class="stat-mini-label">Today</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-value" id="qualificationRate">0%</div>
+                    <div class="stat-mini-label">Qual. Rate</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-value" id="topSource">-</div>
+                    <div class="stat-mini-label">Top Source</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Lead Form -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📝</span>
+                New Lead Entry
+            </div>
+            <form id="leadForm">
+                <div class="form-group">
+                    <label for="leadName">Full Name *</label>
+                    <input type="text" id="leadName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="leadPhone">Phone Number *</label>
+                    <input type="tel" id="leadPhone" required placeholder="+1 (555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="leadEmail">Email Address *</label>
+                    <input type="email" id="leadEmail" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="leadInterest">Interest / Product *</label>
+                    <select id="leadInterest" required>
+                        <option value="">Select an option...</option>
+                        <option value="product-a">Product A - Premium Plan</option>
+                        <option value="product-b">Product B - Enterprise Solution</option>
+                        <option value="service-consulting">Consulting Services</option>
+                        <option value="demo">Request Demo</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadSource">Lead Source *</label>
+                    <select id="leadSource" required>
+                        <option value="">Select source...</option>
+                        <option value="website">Website</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="google">Google Ads</option>
+                        <option value="event">Event/Conference</option>
+                        <option value="referral">Referral</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadNotes">Additional Notes</label>
+                    <textarea id="leadNotes" rows="3" placeholder="Any additional information..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">🚀 Submit Lead</button>
+            </form>
+        </div>
+
+        <!-- Active Response Timer (Hidden by default) -->
+        <div id="responseTimer" class="card hidden">
+            <div class="card-title">
+                <span class="icon">⏱️</span>
+                Response Timer
+            </div>
+            <div class="timer-display">
+                <div class="circular-timer">
+                    <svg width="120" height="120">
+                        <circle class="circular-timer-bg" cx="60" cy="60" r="54"></circle>
+                        <circle id="timerCircle" class="circular-timer-progress" cx="60" cy="60" r="54" 
+                                stroke-dasharray="339.292" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="circular-timer-text" id="timerValue">60</div>
+                </div>
+                <div class="timer-label">Seconds to Response</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="timerProgress" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Alerts Container -->
+        <div id="alertsContainer"></div>
+
+        <!-- Settings -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">⚙️</span>
+                Settings
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">🔔 Notification Sounds</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="soundToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">📱 Browser Notifications</span>
+                <button class="btn-small btn-action" id="requestNotifications">Enable</button>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">🔍</span>
+                Search & Filter
+            </div>
+            <div class="search-filter">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by name, phone, email...">
+                <div class="filter-chips">
+                    <div class="filter-chip active" data-filter="all">All</div>
+                    <div class="filter-chip" data-filter="new">New</div>
+                    <div class="filter-chip" data-filter="contacted">Contacted</div>
+                    <div class="filter-chip" data-filter="qualified">Qualified</div>
+                    <div class="filter-chip" data-filter="scheduled">Scheduled</div>
+                    <div class="filter-chip" data-filter="hot">🔥 Hot</div>
+                    <div class="filter-chip" data-filter="warm">⚡ Warm</div>
+                    <div class="filter-chip" data-filter="cold">❄️ Cold</div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <select id="sourceFilter" class="search-input" style="flex: 1; margin-bottom: 0;">
+                        <option value="">All Sources</option>
+                        <option value="website">Website</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="google">Google</option>
+                        <option value="event">Event</option>
+                        <option value="referral">Referral</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button class="btn btn-export" onclick="exportLeadsCSV()">📥 Export CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lead List -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📋</span>
+                Leads (<span id="leadsCount">0</span>)
+            </div>
+            <div id="leadsList">
+                <p style="color: var(--text-secondary); font-size: 0.85em; text-align: center;">No leads yet. Submit your first lead above!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Qualification Modal -->
+    <div id="qualificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">AI Lead Qualification</div>
+            <div id="modalBody">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const state = {
+            leads: [],
+            currentLead: null,
+            timerInterval: null,
+            responseStartTime: null,
+            stats: {
+                total: 0,
+                qualified: 0,
+                scheduled: 0,
+                responseTimes: []
+            },
+            theme: 'dark',
+            settings: {
+                soundEnabled: true,
+                notificationsEnabled: false
+            },
+            filters: {
+                search: '',
+                status: 'all',
+                source: '',
+                priority: ''
+            }
+        };
+
+        // Load state from localStorage
+        function loadState() {
+            const savedLeads = localStorage.getItem('leads');
+            const savedTheme = localStorage.getItem('theme');
+            const savedSettings = localStorage.getItem('settings');
+            
+            if (savedLeads) {
+                state.leads = JSON.parse(savedLeads);
+                // Recalculate stats
+                state.stats.total = state.leads.filter(l => !l.archived).length;
+                state.stats.qualified = state.leads.filter(l => (l.status === 'qualified' || l.status === 'scheduled') && !l.archived).length;
+                state.stats.scheduled = state.leads.filter(l => l.status === 'scheduled' && !l.archived).length;
+                state.stats.responseTimes = state.leads.filter(l => l.responseTime && !l.archived).map(l => l.responseTime);
+            }
+            
+            if (savedTheme) {
+                state.theme = savedTheme;
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-theme');
+                }
+            }
+            
+            if (savedSettings) {
+                state.settings = JSON.parse(savedSettings);
+                document.getElementById('soundToggle').checked = state.settings.soundEnabled;
+            }
+            
+            // Check notification permission
+            if ('Notification' in window && Notification.permission === 'granted') {
+                state.settings.notificationsEnabled = true;
+                document.getElementById('requestNotifications').textContent = 'Enabled';
+                document.getElementById('requestNotifications').disabled = true;
+            }
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            localStorage.setItem('settings', JSON.stringify(state.settings));
+        }
+
+        // Save leads to localStorage
+        function saveLeads() {
+            localStorage.setItem('leads', JSON.stringify(state.leads));
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            document.body.classList.toggle('light-theme');
+            localStorage.setItem('theme', state.theme);
+            playFeedback();
+        }
+
+        // Sound & Vibration Feedback
+        function playFeedback() {
+            // Vibration
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+            
+            // Sound (only if enabled)
+            if (!state.settings.soundEnabled) return;
+            
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Audio not supported
+            }
+        }
+
+        // Browser Notifications
+        function showNotification(title, body) {
+            if (!state.settings.notificationsEnabled || !('Notification' in window)) return;
+            
+            if (Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: body,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%2300f0ff"/></svg>',
+                    badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%2300f0ff"/></svg>'
+                });
+            }
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showAlert('Browser notifications not supported', 'warning');
+                return;
+            }
+            
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    state.settings.notificationsEnabled = true;
+                    saveSettings();
+                    document.getElementById('requestNotifications').textContent = 'Enabled';
+                    document.getElementById('requestNotifications').disabled = true;
+                    showAlert('✅ Notifications enabled!', 'success');
+                    showNotification('Lead Response System', 'Notifications are now enabled!');
+                }
+            });
+        }
+
+        // DOM Elements
+        const leadForm = document.getElementById('leadForm');
+        const responseTimer = document.getElementById('responseTimer');
+        const timerValue = document.getElementById('timerValue');
+        const timerProgress = document.getElementById('timerProgress');
+        const timerCircle = document.getElementById('timerCircle');
+        const alertsContainer = document.getElementById('alertsContainer');
+        const leadsList = document.getElementById('leadsList');
+        const qualificationModal = document.getElementById('qualificationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        // Qualification Questions with scoring weights
+        const qualificationQuestions = [
+            {
+                id: 'budget',
+                question: 'What is your estimated budget range?',
+                options: [
+                    { text: 'Under $1,000', score: 15 },
+                    { text: '$1,000 - $5,000', score: 25 },
+                    { text: '$5,000 - $10,000', score: 20 },
+                    { text: 'Over $10,000', score: 30 }
+                ]
+            },
+            {
+                id: 'timeline',
+                question: 'When are you looking to implement this solution?',
+                options: [
+                    { text: 'Immediately', score: 30 },
+                    { text: 'Within 1 month', score: 25 },
+                    { text: '1-3 months', score: 15 },
+                    { text: '3-6 months', score: 10 },
+                    { text: 'Just researching', score: 5 }
+                ]
+            },
+            {
+                id: 'decision',
+                question: 'Are you the primary decision maker?',
+                options: [
+                    { text: 'Yes, I can sign off', score: 25 },
+                    { text: 'I recommend, others approve', score: 15 },
+                    { text: 'No, just gathering info', score: 5 }
+                ]
+            },
+            {
+                id: 'urgency',
+                question: 'How urgent is this need?',
+                options: [
+                    { text: 'Critical - need ASAP', score: 25 },
+                    { text: 'High priority', score: 20 },
+                    { text: 'Medium priority', score: 10 },
+                    { text: 'Low priority', score: 5 }
+                ]
+            },
+            {
+                id: 'pain',
+                question: 'What is your biggest pain point?',
+                options: [
+                    { text: 'Losing leads to competitors', score: 25 },
+                    { text: 'Slow response times', score: 20 },
+                    { text: 'Poor lead qualification', score: 15 },
+                    { text: 'Manual processes', score: 10 },
+                    { text: 'Just exploring options', score: 5 }
+                ]
+            }
+        ];
+
+        // Event Listeners
+        leadForm.addEventListener('submit', handleLeadSubmit);
+
+        // Handle Lead Submission
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            
+            const lead = {
+                id: Date.now(),
+                name: document.getElementById('leadName').value,
+                phone: document.getElementById('leadPhone').value,
+                email: document.getElementById('leadEmail').value,
+                interest: document.getElementById('leadInterest').value,
+                source: document.getElementById('leadSource').value,
+                notes: document.getElementById('leadNotes').value,
+                timestamp: new Date().toISOString(),
+                status: 'new',
+                priority: 'warm', // Default priority
+                qualification: {},
+                qualificationScore: 0,
+                responseTime: null,
+                archived: false,
+                internalNotes: ''
+            };
+
+            state.currentLead = lead;
+            state.responseStartTime = Date.now();
+            
+            // Play feedback
+            playFeedback();
+            
+            // Browser notification
+            showNotification('New Lead Received!', `${lead.name} from ${lead.source}`);
+            
+            // Start 60-second response timer
+            startResponseTimer();
+            
+            // Show immediate alert
+            showAlert('New lead received! Initiating instant response protocol...', 'info');
+            
+            // Simulate SMS/Email alerts after 1 second
+            setTimeout(() => {
+                showAlert(`📱 SMS sent to ${lead.phone}`, 'success');
+                showAlert(`📧 Email sent to ${lead.email}`, 'success');
+                lead.status = 'contacted';
+                updateLeadsList();
+                saveLeads();
+            }, 1000);
+            
+            // Start AI qualification after 3 seconds
+            setTimeout(() => {
+                startAIQualification();
+            }, 3000);
+            
+            // Add to leads list
+            state.leads.unshift(lead);
+            state.stats.total++;
+            updateStats();
+            updateLeadsList();
+            saveLeads();
+            
+            // Reset form
+            leadForm.reset();
+        }
+
+        // Start Response Timer
+        function startResponseTimer() {
+            responseTimer.classList.remove('hidden');
+            let timeLeft = 60;
+            const circumference = 2 * Math.PI * 54; // radius = 54
+            
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+            }
+            
+            state.timerInterval = setInterval(() => {
+                timeLeft--;
+                timerValue.textContent = timeLeft;
+                timerProgress.style.width = ((timeLeft / 60) * 100) + '%';
+                
+                // Update circular timer
+                const offset = circumference - (timeLeft / 60) * circumference;
+                timerCircle.style.strokeDashoffset = offset;
+                
+                // Change color when time is running out
+                if (timeLeft <= 10) {
+                    timerCircle.style.stroke = '#ff4444';
+                    timerValue.style.color = '#ff4444';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    timerValue.textContent = '0';
+                    showAlert('⚠️ Response timer expired! Lead marked as delayed.', 'warning');
+                    
+                    if (state.currentLead) {
+                        state.currentLead.status = 'delayed';
+                        updateLeadsList();
+                        saveLeads();
+                        playFeedback();
+                    }
+                }
+            }, 1000);
+        }
+
+        // AI Qualification Process
+        let currentQuestionIndex = 0;
+        let qualificationScore = 0;
+        
+        function startAIQualification() {
+            currentQuestionIndex = 0;
+            qualificationScore = 0;
+            showAlert('🤖 AI Qualification starting...', 'info');
+            showQualificationQuestion();
+        }
+
+        function showQualificationQuestion() {
+            if (currentQuestionIndex >= qualificationQuestions.length) {
+                completeQualification();
+                return;
+            }
+            
+            const question = qualificationQuestions[currentQuestionIndex];
+            const totalQuestions = qualificationQuestions.length;
+            
+            // Progress indicators
+            let progressHTML = '<div class="qualification-progress">';
+            for (let i = 0; i < totalQuestions; i++) {
+                let className = 'progress-step';
+                if (i < currentQuestionIndex) className += ' completed';
+                if (i === currentQuestionIndex) className += ' active';
+                progressHTML += `<div class="${className}">${i + 1}</div>`;
+            }
+            progressHTML += '</div>';
+            
+            modalTitle.textContent = `AI Qualification (${currentQuestionIndex + 1}/${totalQuestions})`;
+            modalBody.innerHTML = progressHTML + `
+                <div style="margin-bottom: 20px;">
+                    <p style="color: var(--text-primary); font-size: 0.95em; margin-bottom: 15px; font-weight: 500;">${question.question}</p>
+                    <div id="questionOptions">
+                        ${question.options.map((option, index) => `
+                            <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="answerQuestion('${question.id}', '${option.text}', ${option.score})">
+                                ${option.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            qualificationModal.classList.add('active');
+        }
+
+        function answerQuestion(questionId, answer, score) {
+            if (state.currentLead) {
+                state.currentLead.qualification[questionId] = answer;
+            }
+            
+            qualificationScore += score;
+            currentQuestionIndex++;
+            showQualificationQuestion();
+        }
+
+        function completeQualification() {
+            qualificationModal.classList.remove('active');
+            
+            if (state.currentLead) {
+                state.currentLead.status = 'qualified';
+                state.currentLead.qualificationScore = qualificationScore;
+                
+                // Calculate response time
+                const responseTime = Math.floor((Date.now() - state.responseStartTime) / 1000);
+                state.currentLead.responseTime = responseTime;
+                state.stats.responseTimes.push(responseTime);
+                
+                state.stats.qualified++;
+                updateStats();
+                updateLeadsList();
+                saveLeads();
+                
+                playFeedback();
+                
+                // Stop timer
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                }
+                
+                // Show qualification results
+                setTimeout(() => {
+                    showQualificationResults();
+                }, 500);
+            }
+        }
+
+        // Show Qualification Results
+        function showQualificationResults() {
+            const score = qualificationScore;
+            let rating, recommendation, color;
+            
+            if (score >= 80) {
+                rating = 'Hot Lead!';
+                recommendation = 'Schedule call immediately - high conversion probability';
+                color = '#00ff88';
+            } else if (score >= 60) {
+                rating = 'Warm Lead';
+                recommendation = 'Follow up within 24 hours - good potential';
+                color = '#ffcc00';
+            } else if (score >= 40) {
+                rating = 'Cool Lead';
+                recommendation = 'Nurture with email campaign - moderate interest';
+                color = '#00d4ff';
+            } else {
+                rating = 'Cold Lead';
+                recommendation = 'Add to long-term nurture sequence';
+                color = '#888';
+            }
+            
+            modalTitle.textContent = '📊 Qualification Complete';
+            modalBody.innerHTML = `
+                <div class="qualification-score">
+                    <div class="score-value" style="color: ${color}">${score}</div>
+                    <div class="score-label">Qualification Score</div>
+                    <div style="font-size: 1.2em; color: ${color}; margin-top: 10px; font-weight: 600;">${rating}</div>
+                    <div class="score-recommendation">
+                        <strong>Recommendation:</strong><br>
+                        ${recommendation}
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="proceedToScheduling()" style="margin-top: 15px;">
+                    📅 Schedule Follow-up Call
+                </button>
+                <button class="btn btn-secondary" onclick="showTemplates()" style="margin-top: 10px;">
+                    💬 Send Quick Message
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal()" style="margin-top: 10px;">
+                    Close
+                </button>
+            `;
+            
+            qualificationModal.classList.add('active');
+        }
+
+        // Show Quick Message Templates
+        function showTemplates() {
+            const lead = state.currentLead;
+            if (!lead) return;
+            
+            const templates = [
+                {
+                    title: 'Thank You SMS',
+                    content: `Hi ${lead.name}, thank you for your interest! I'll follow up shortly to discuss how we can help with your ${lead.interest}. - [Your Name]`
+                },
+                {
+                    title: 'Professional Email',
+                    content: `Hi ${lead.name},
+
+Thank you for reaching out! I'm excited to learn more about your needs regarding ${lead.interest}.
+
+Based on your inquiry, I believe we can provide significant value. I'd love to schedule a brief call to discuss your specific requirements and how we can help.
+
+When would be a good time for a quick 15-minute conversation?
+
+Best regards,
+[Your Name]`
+                },
+                {
+                    title: 'Quick Follow-up',
+                    content: `Hi ${lead.name}! Just wanted to quickly follow up on your interest in ${lead.interest}. I have some time slots available this week if you'd like to chat. What works best for you?`
+                }
+            ];
+            
+            modalTitle.textContent = '💬 Quick Message Templates';
+            modalBody.innerHTML = `
+                <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">Click to copy to clipboard</p>
+                ${templates.map(template => `
+                    <div class="template-card" onclick="copyToClipboard(\`${template.content.replace(/`/g, '\\`')}\`, '${template.title}')">
+                        <div class="template-title">${template.title}</div>
+                        <div class="template-preview">${template.content.substring(0, 80)}...</div>
+                    </div>
+                `).join('')}
+                <button class="btn btn-secondary" onclick="proceedToScheduling()" style="margin-top: 15px;">
+                    📅 Schedule Call Instead
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal()" style="margin-top: 10px;">
+                    Close
+                </button>
+            `;
+            
+            qualificationModal.classList.add('active');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text, title) {
+            navigator.clipboard.writeText(text).then(() => {
+                showCopyFeedback(`${title} copied!`);
+                playFeedback();
+            }).catch(err => {
+                showAlert('Failed to copy to clipboard', 'warning');
+            });
+        }
+
+        function showCopyFeedback(message) {
+            const feedback = document.createElement('div');
+            feedback.className = 'copy-feedback';
+            feedback.textContent = message;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => feedback.remove(), 2000);
+        }
+
+        // Proceed to Scheduling
+        function proceedToScheduling() {
+            showSchedulingOptions();
+        }
+
+        // Show Scheduling Options
+        let selectedTime = null;
+        
+        function showSchedulingOptions() {
+            if (!state.currentLead) return;
+            
+            const lead = state.currentLead;
+            const now = new Date();
+            
+            const timeOptions = [
+                { label: 'In 30 min', minutes: 30 },
+                { label: 'In 1 hour', minutes: 60 },
+                { label: 'In 2 hours', minutes: 120 },
+                { label: 'Tomorrow 9 AM', minutes: null, custom: true },
+                { label: 'Tomorrow 2 PM', minutes: null, custom: true },
+                { label: 'In 2 days', minutes: 2880 }
+            ];
+            
+            modalTitle.textContent = '📅 Schedule Follow-up Call';
+            modalBody.innerHTML = `
+                <p style="color: var(--text-primary); font-size: 0.9em; margin-bottom: 15px;">Select a time slot:</p>
+                <div class="time-options">
+                    ${timeOptions.map((opt, idx) => `
+                        <div class="time-option" onclick="selectTimeOption(${idx}, ${opt.minutes})">
+                            ${opt.label}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="calendarButtons" style="margin-top: 20px;"></div>
+                <button class="btn btn-secondary" onclick="closeModal()" style="margin-top: 15px;">
+                    Cancel
+                </button>
+            `;
+            
+            qualificationModal.classList.add('active');
+        }
+
+        function selectTimeOption(index, minutes) {
+            // Remove previous selection
+            document.querySelectorAll('.time-option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection
+            document.querySelectorAll('.time-option')[index].classList.add('selected');
+            
+            // Calculate call date
+            const callDate = new Date();
+            if (minutes) {
+                callDate.setMinutes(callDate.getMinutes() + minutes);
+            } else {
+                // Custom times (tomorrow 9 AM or 2 PM)
+                callDate.setDate(callDate.getDate() + 1);
+                if (index === 3) {
+                    callDate.setHours(9, 0, 0);
+                } else {
+                    callDate.setHours(14, 0, 0);
+                }
+            }
+            
+            selectedTime = callDate;
+            
+            // Show calendar buttons
+            showCalendarButtons(callDate);
+        }
+
+        function showCalendarButtons(callDate) {
+            const lead = state.currentLead;
+            const buttonsContainer = document.getElementById('calendarButtons');
+            
+            // Format dates for calendar links
+            const year = callDate.getFullYear();
+            const month = String(callDate.getMonth() + 1).padStart(2, '0');
+            const day = String(callDate.getDate()).padStart(2, '0');
+            const hours = String(callDate.getHours()).padStart(2, '0');
+            const minutes = String(callDate.getMinutes()).padStart(2, '0');
+            
+            const eventTitle = `Follow-up Call: ${lead.name}`;
+            const eventDetails = `Lead: ${lead.name}\\nPhone: ${lead.phone}\\nEmail: ${lead.email}\\nInterest: ${lead.interest}\\nScore: ${lead.qualificationScore}`;
+            const startDateTime = `${year}${month}${day}T${hours}${minutes}00`;
+            const endHours = String(callDate.getHours()).padStart(2, '0');
+            const endMinutes = String((callDate.getMinutes() + 30) % 60).padStart(2, '0');
+            const endDateTime = `${year}${month}${day}T${endHours}${endMinutes}00`;
+            
+            // Google Calendar
+            const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&details=${encodeURIComponent(eventDetails)}&dates=${startDateTime}/${endDateTime}`;
+            
+            // Outlook
+            const outlookUrl = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(eventTitle)}&body=${encodeURIComponent(eventDetails)}&startdt=${year}-${month}-${day}T${hours}:${minutes}:00&enddt=${year}-${month}-${day}T${endHours}:${endMinutes}:00`;
+            
+            // iCal format
+            const icalContent = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:${startDateTime}
+DTEND:${endDateTime}
+SUMMARY:${eventTitle}
+DESCRIPTION:${eventDetails.replace(/\\n/g, '\\n')}
+END:VEVENT
+END:VCALENDAR`;
+            
+            const icalBlob = new Blob([icalContent], { type: 'text/calendar' });
+            const icalUrl = URL.createObjectURL(icalBlob);
+            
+            buttonsContainer.innerHTML = `
+                <p style="color: var(--accent-cyan); font-size: 0.9em; margin-bottom: 10px; text-align: center;">
+                    ✓ ${callDate.toLocaleString()}
+                </p>
+                <div class="calendar-options">
+                    <a href="${googleUrl}" target="_blank" class="calendar-btn" onclick="finalizeSchedule()">
+                        📅 Google
+                    </a>
+                    <a href="${outlookUrl}" target="_blank" class="calendar-btn" onclick="finalizeSchedule()">
+                        📅 Outlook
+                    </a>
+                    <a href="${icalUrl}" download="meeting.ics" class="calendar-btn" onclick="finalizeSchedule()">
+                        📅 iCal
+                    </a>
+                </div>
+            `;
+        }
+
+        function finalizeSchedule() {
+            if (state.currentLead && selectedTime) {
+                state.currentLead.status = 'scheduled';
+                state.currentLead.scheduledDate = selectedTime.toISOString();
+                state.stats.scheduled++;
+                updateStats();
+                updateLeadsList();
+                saveLeads();
+                
+                playFeedback();
+                showAlert('📅 Call scheduled successfully!', 'success');
+                
+                setTimeout(() => {
+                    closeModal();
+                    responseTimer.classList.add('hidden');
+                    state.currentLead = null;
+                }, 1000);
+            }
+        }
+
+        function closeModal() {
+            qualificationModal.classList.remove('active');
+        }
+
+        // Update Lead Status
+        function updateLeadStatus(leadId, newStatus) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (lead) {
+                lead.status = newStatus;
+                updateLeadsList();
+                saveLeads();
+                updateStats();
+                showAlert(`Lead status updated to ${newStatus}`, 'success');
+                playFeedback();
+            }
+        }
+
+        // Toggle Lead Priority
+        function togglePriority(leadId) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (!lead) return;
+            
+            const priorities = ['cold', 'warm', 'hot'];
+            const currentIndex = priorities.indexOf(lead.priority);
+            const nextIndex = (currentIndex + 1) % priorities.length;
+            lead.priority = priorities[nextIndex];
+            
+            updateLeadsList();
+            saveLeads();
+            playFeedback();
+        }
+
+        // Delete/Archive Lead
+        function archiveLead(leadId) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (!lead) return;
+            
+            if (confirm(`Archive lead: ${lead.name}?`)) {
+                lead.archived = true;
+                updateLeadsList();
+                saveLeads();
+                updateStats();
+                showAlert('Lead archived', 'info');
+                closeModal();
+            }
+        }
+
+        function deleteLead(leadId) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (!lead) return;
+            
+            if (confirm(`Permanently delete lead: ${lead.name}?`)) {
+                state.leads = state.leads.filter(l => l.id !== leadId);
+                updateLeadsList();
+                saveLeads();
+                updateStats();
+                showAlert('Lead deleted', 'warning');
+                closeModal();
+            }
+        }
+
+        // Update Internal Notes
+        function updateInternalNotes(leadId, notes) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (lead) {
+                lead.internalNotes = notes;
+                saveLeads();
+            }
+        }
+
+        // Show Lead Details
+        function showLeadDetails(leadId) {
+            const lead = state.leads.find(l => l.id === leadId);
+            if (!lead) return;
+            
+            const qualDetails = Object.entries(lead.qualification).map(([key, value]) => 
+                `<div style="margin-bottom: 8px;"><strong>${key}:</strong> ${value}</div>`
+            ).join('');
+            
+            const priorityEmoji = lead.priority === 'hot' ? '🔥' : lead.priority === 'warm' ? '⚡' : '❄️';
+            
+            modalTitle.textContent = `Lead Details: ${lead.name}`;
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <strong>Contact:</strong><br>
+                        📧 ${lead.email}<br>
+                        📱 ${lead.phone}
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <strong>Interest:</strong> ${lead.interest}<br>
+                        <strong>Source:</strong> ${lead.source}<br>
+                        <strong>Status:</strong> <span class="lead-status status-${lead.status}">${lead.status}</span><br>
+                        <strong>Priority:</strong> <span class="priority-flag priority-${lead.priority}" onclick="togglePriority(${lead.id})" style="cursor: pointer;">${priorityEmoji} ${lead.priority}</span><br>
+                        ${lead.qualificationScore ? `<strong>Score:</strong> ${lead.qualificationScore}/100<br>` : ''}
+                        ${lead.responseTime ? `<strong>Response Time:</strong> ${lead.responseTime}s<br>` : ''}
+                        <strong>Received:</strong> ${new Date(lead.timestamp).toLocaleString()}
+                    </div>
+                    ${lead.notes ? `<div style="margin-bottom: 15px;"><strong>Initial Notes:</strong><br>${lead.notes}</div>` : ''}
+                    ${qualDetails ? `<div style="margin-bottom: 15px;"><strong>Qualification:</strong><br>${qualDetails}</div>` : ''}
+                    <div style="margin-bottom: 15px;">
+                        <strong>Internal Notes:</strong><br>
+                        <textarea class="notes-area" id="internalNotesField" placeholder="Add internal notes...">${lead.internalNotes || ''}</textarea>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <button class="btn-action" onclick="updateLeadStatus(${lead.id}, 'contacted')">Mark Contacted</button>
+                    <button class="btn-action" onclick="updateLeadStatus(${lead.id}, 'qualified')">Mark Qualified</button>
+                    <button class="btn-action" onclick="updateLeadStatus(${lead.id}, 'scheduled')">Mark Scheduled</button>
+                    <button class="btn-action" onclick="updateLeadStatus(${lead.id}, 'lost')">Mark Lost</button>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-action btn-delete" onclick="archiveLead(${lead.id})">🗄️ Archive</button>
+                    <button class="btn-action btn-delete" onclick="deleteLead(${lead.id})">🗑️ Delete</button>
+                </div>
+                <button class="btn btn-secondary" onclick="saveNotesAndClose(${lead.id})" style="margin-top: 15px;">Save & Close</button>
+            `;
+            
+            qualificationModal.classList.add('active');
+        }
+
+        function saveNotesAndClose(leadId) {
+            const notes = document.getElementById('internalNotesField').value;
+            updateInternalNotes(leadId, notes);
+            closeModal();
+            showAlert('Notes saved', 'success');
+        }
+
+        // Show Alert
+        function showAlert(message, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertsContainer.insertBefore(alert, alertsContainer.firstChild);
+            
+            // Remove alert after 5 seconds
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateX(-20px)';
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        }
+
+        // Search & Filter
+        function applyFilters() {
+            const searchTerm = state.filters.search.toLowerCase();
+            const statusFilter = state.filters.status;
+            const sourceFilter = state.filters.source;
+            const priorityFilter = state.filters.priority;
+            
+            return state.leads.filter(lead => {
+                if (lead.archived) return false;
+                
+                // Search filter
+                if (searchTerm) {
+                    const matchesSearch = 
+                        lead.name.toLowerCase().includes(searchTerm) ||
+                        lead.email.toLowerCase().includes(searchTerm) ||
+                        lead.phone.toLowerCase().includes(searchTerm);
+                    if (!matchesSearch) return false;
+                }
+                
+                // Status filter
+                if (statusFilter && statusFilter !== 'all' && statusFilter !== 'hot' && statusFilter !== 'warm' && statusFilter !== 'cold') {
+                    if (lead.status !== statusFilter) return false;
+                }
+                
+                // Priority filter
+                if (statusFilter === 'hot' || statusFilter === 'warm' || statusFilter === 'cold') {
+                    if (lead.priority !== statusFilter) return false;
+                }
+                
+                // Source filter
+                if (sourceFilter) {
+                    if (lead.source !== sourceFilter) return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function setupFilters() {
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.filters.search = e.target.value;
+                updateLeadsList();
+            });
+            
+            // Status filter chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    state.filters.status = chip.dataset.filter;
+                    updateLeadsList();
+                });
+            });
+            
+            // Source filter
+            document.getElementById('sourceFilter').addEventListener('change', (e) => {
+                state.filters.source = e.target.value;
+                updateLeadsList();
+            });
+        }
+
+        // Export to CSV
+        function exportLeadsCSV() {
+            if (state.leads.length === 0) {
+                showAlert('No leads to export', 'warning');
+                return;
+            }
+            
+            const headers = ['Name', 'Phone', 'Email', 'Source', 'Status', 'Priority', 'Score', 'Response Time', 'Notes', 'Internal Notes', 'Timestamp'];
+            const rows = state.leads
+                .filter(l => !l.archived)
+                .map(lead => [
+                    lead.name,
+                    lead.phone,
+                    lead.email,
+                    lead.source,
+                    lead.status,
+                    lead.priority,
+                    lead.qualificationScore || 0,
+                    lead.responseTime || 0,
+                    (lead.notes || '').replace(/,/g, ';'),
+                    (lead.internalNotes || '').replace(/,/g, ';'),
+                    new Date(lead.timestamp).toLocaleString()
+                ]);
+            
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `leads_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showAlert('CSV exported successfully!', 'success');
+            playFeedback();
+        }
+
+        // Update Stats
+        function updateStats() {
+            const activeLeads = state.leads.filter(l => !l.archived);
+            
+            // Basic stats
+            document.getElementById('totalLeads').textContent = activeLeads.length;
+            document.getElementById('qualifiedLeads').textContent = activeLeads.filter(l => l.status === 'qualified' || l.status === 'scheduled').length;
+            document.getElementById('scheduledCalls').textContent = activeLeads.filter(l => l.status === 'scheduled').length;
+            
+            // Calculate average response time
+            const responseTimes = activeLeads.filter(l => l.responseTime).map(l => l.responseTime);
+            if (responseTimes.length > 0) {
+                const avg = Math.floor(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length);
+                document.getElementById('avgResponseTime').textContent = avg + 's';
+            }
+            
+            // Today's leads
+            const today = new Date().toDateString();
+            const todayLeads = activeLeads.filter(l => new Date(l.timestamp).toDateString() === today);
+            document.getElementById('todayLeads').textContent = todayLeads.length;
+            
+            // Qualification rate
+            const qualificationRate = activeLeads.length > 0 
+                ? Math.round((activeLeads.filter(l => l.qualificationScore > 0).length / activeLeads.length) * 100)
+                : 0;
+            document.getElementById('qualificationRate').textContent = qualificationRate + '%';
+            
+            // Top source
+            const sources = {};
+            activeLeads.forEach(l => {
+                sources[l.source] = (sources[l.source] || 0) + 1;
+            });
+            const topSource = Object.entries(sources).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('topSource').textContent = topSource ? topSource[0] : '-';
+        }
+
+        // Update Leads List
+        function updateLeadsList() {
+            const filteredLeads = applyFilters();
+            
+            document.getElementById('leadsCount').textContent = filteredLeads.length;
+            
+            if (filteredLeads.length === 0) {
+                leadsList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.85em; text-align: center;">No leads match your filters.</p>';
+                return;
+            }
+            
+            leadsList.innerHTML = filteredLeads.map(lead => {
+                const statusClass = `status-${lead.status}`;
+                const statusText = lead.status.charAt(0).toUpperCase() + lead.status.slice(1);
+                const timestamp = new Date(lead.timestamp);
+                const priorityClass = `priority-${lead.priority}`;
+                const priorityEmoji = lead.priority === 'hot' ? '🔥' : lead.priority === 'warm' ? '⚡' : '❄️';
+                
+                return `
+                    <div class="lead-item ${lead.archived ? 'archived' : ''}" id="lead-${lead.id}" data-lead-id="${lead.id}">
+                        <div onclick="showLeadDetails(${lead.id})" style="cursor: pointer;">
+                            <div class="lead-name">
+                                ${lead.name}
+                                <span class="priority-flag ${priorityClass}" onclick="event.stopPropagation(); togglePriority(${lead.id})" style="cursor: pointer;">
+                                    ${priorityEmoji} ${lead.priority}
+                                </span>
+                            </div>
+                            <div class="lead-info">
+                                📧 ${lead.email} | 📱 ${lead.phone}
+                            </div>
+                            <div class="lead-info">
+                                🎯 ${lead.interest} | 📍 ${lead.source} | ⏱️ ${timestamp.toLocaleString()}
+                            </div>
+                            ${lead.responseTime ? `<div class="lead-info">⚡ Response: ${lead.responseTime}s</div>` : ''}
+                            ${lead.qualificationScore ? `<div class="lead-info">📊 Score: ${lead.qualificationScore}/100</div>` : ''}
+                            ${lead.internalNotes ? `<div class="lead-info">📝 Notes: ${lead.internalNotes.substring(0, 50)}${lead.internalNotes.length > 50 ? '...' : ''}</div>` : ''}
+                            <span class="lead-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="lead-actions-row" onclick="event.stopPropagation()">
+                            <button class="btn-icon" onclick="showLeadDetails(${lead.id})">👁️ View</button>
+                            <button class="btn-icon" onclick="showTemplates(); state.currentLead = state.leads.find(l => l.id === ${lead.id})">💬 Message</button>
+                            <button class="btn-icon btn-delete" onclick="archiveLead(${lead.id})">🗄️ Archive</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add swipe functionality
+            setupSwipeActions();
+        }
+
+        // Touch Swipe Actions
+        function setupSwipeActions() {
+            const leadItems = document.querySelectorAll('.lead-item');
+            
+            leadItems.forEach(item => {
+                let startX = 0;
+                let currentX = 0;
+                
+                item.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    item.classList.add('swiping');
+                });
+                
+                item.addEventListener('touchmove', (e) => {
+                    currentX = e.touches[0].clientX;
+                    const diff = currentX - startX;
+                    
+                    if (diff < -50) {
+                        item.style.transform = `translateX(${Math.max(diff, -100)}px)`;
+                    }
+                });
+                
+                item.addEventListener('touchend', (e) => {
+                    const diff = currentX - startX;
+                    item.classList.remove('swiping');
+                    
+                    if (diff < -80) {
+                        // Swipe left to archive
+                        const leadId = parseInt(item.dataset.leadId);
+                        item.style.transform = 'translateX(-100%)';
+                        setTimeout(() => {
+                            archiveLead(leadId);
+                        }, 300);
+                    } else {
+                        item.style.transform = 'translateX(0)';
+                    }
+                });
+            });
+        }
+
+        // Initialize
+        loadState();
+        updateStats();
+        updateLeadsList();
+        setupFilters();
+        
+        // Settings event listeners
+        document.getElementById('soundToggle').addEventListener('change', (e) => {
+            state.settings.soundEnabled = e.target.checked;
+            saveSettings();
+            if (e.target.checked) {
+                playFeedback();
+            }
+        });
+        
+        document.getElementById('requestNotifications').addEventListener('click', requestNotificationPermission);
+        
+        // PWA / Service Worker (Basic Setup)
+        // Note: For full PWA functionality, create a separate manifest.json and service-worker.js
+        // This is a minimal inline implementation for offline support hints
+        
+        if ('serviceWorker' in navigator) {
+            // Service worker would be registered here for full offline support
+            // navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW registered'));
+            
+            // For now, just show offline capability hint
+            window.addEventListener('offline', () => {
+                showAlert('⚠️ You are offline. Some features may be limited.', 'warning');
+            });
+            
+            window.addEventListener('online', () => {
+                showAlert('✅ Back online!', 'success');
+            });
+        }
+        
+        // PWA Install Prompt (if available)
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Could show custom install button here
+        });
+        
+        console.log('Instant Lead Response System initialized');
+        console.log('Features: localStorage, AI qualification, calendar booking, templates, notifications, export CSV, search/filter');
+        console.log('PWA-ready: Offline support hints enabled');
+    </script>
+</body>
+</html>
